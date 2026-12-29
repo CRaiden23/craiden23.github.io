@@ -330,45 +330,26 @@ body > div.min-h-\[148px\] {
   color: var(--portfolio-muted);
 }
 
-/* Balanced Grids */
-.home-games-grid {
+/* Balanced Grid */
+.portfolio-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1.35rem;
 }
 
 @media (min-width: 640px) {
-  .home-games-grid {
+  .portfolio-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1024px) {
-  .home-games-grid {
+  .portfolio-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.home-projects-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .home-projects-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  .home-projects-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.section-games-grid,
-.section-projects-grid {
+.section-grid {
   margin-top: 0.5rem;
 }
 

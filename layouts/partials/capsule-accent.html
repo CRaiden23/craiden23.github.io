@@ -70,10 +70,10 @@
     {{- $dhb := int (math.Min 255 (math.Round (add (float $db) (mul (sub 255.0 (float $db)) 0.18)))) -}}
 
     {{- $darkLum := div (add (add (mul 0.299 (float $dr)) (mul 0.587 (float $dg))) (mul 0.114 (float $db))) 255.0 -}}
-    {{- $darkFg := cond (gt $darkLum 0.58) "#18181b" "#ffffff" -}}
+    {{- $darkFg := cond (gt $darkLum 0.45) "#18181b" "#ffffff" -}}
 
     {{- $lightLum := div (add (add (mul 0.299 (float $lr)) (mul 0.587 (float $lg))) (mul 0.114 (float $lb))) 255.0 -}}
-    {{- $lightFg := cond (gt $lightLum 0.58) "#18181b" "#ffffff" -}}
+    {{- $lightFg := cond (gt $lightLum 0.45) "#18181b" "#ffffff" -}}
 
     <style>
       :root {

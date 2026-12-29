@@ -52,7 +52,7 @@
       </div>
       <a class="home-section__more" href="{{ .RelPermalink }}">All {{ lower .Title }} &rarr;</a>
     </div>
-    <div class="home-games-grid">
+    <div class="portfolio-grid">
       {{- range $games -}}
         {{ partial "portfolio-card.html" (dict "page" . "aspect" "game") }}
       {{- end -}}
@@ -74,7 +74,7 @@
       </div>
       <a class="home-section__more" href="{{ .RelPermalink }}">All {{ lower .Title }} &rarr;</a>
     </div>
-    <div class="home-projects-grid">
+    <div class="portfolio-grid">
       {{- range $projects -}}
         {{ partial "portfolio-card.html" (dict "page" . "aspect" "project") }}
       {{- end -}}

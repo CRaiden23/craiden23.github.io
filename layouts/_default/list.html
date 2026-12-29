@@ -1,4 +1,5 @@
 {{ define "main" }}
+  {{- $aspect := cond (eq .Section "games") "game" "project" -}}
   <header class="section-header">
     <h1 class="mt-5 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
     {{- if .Content -}}
@@ -9,9 +10,9 @@
   </header>
 
   {{- if gt (len .Pages) 0 -}}
-    <section class="home-games-grid section-games-grid">
+    <section class="portfolio-grid section-grid">
       {{- range .Pages.ByDate.Reverse -}}
-        {{ partial "portfolio-card.html" (dict "page" . "aspect" "game") }}
+        {{ partial "portfolio-card.html" (dict "page" . "aspect" $aspect) }}
       {{- end -}}
     </section>
   {{- else -}}
