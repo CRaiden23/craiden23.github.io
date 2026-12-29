@@ -3,7 +3,7 @@
 # https://nunocoracao.github.io/blowfish/docs/getting-started/
 
 theme = "blowfish"
-baseURL = "https://craiden23.github.io/"
+baseURL = "https://stevenvhurley.github.io/"
 defaultContentLanguage = "en"
 
 enableRobotsTXT = true
