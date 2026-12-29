@@ -1,0 +1,93 @@
+{{/*
+  Extracts a vibrant accent color from a page's capsule image at build time
+  using Hugo's built-in `.Colors` (or honors an explicit front-matter `accent: "#rrggbb"`).
+  Outputs a scoped <style> block overriding CSS accent variables on the case-study page.
+*/}}
+{{- $page := .page -}}
+{{- $img := .image -}}
+
+{{- $pickedHex := "" -}}
+{{- with $page.Params.accent -}}
+  {{- $pickedHex = . -}}
+{{- else -}}
+  {{- with $img -}}
+    {{- $bestScore := -1.0 -}}
+    {{- range .Colors -}}
+      {{- $hex := strings.TrimPrefix "#" . -}}
+      {{- if eq (len $hex) 6 -}}
+        {{- $r := int (printf "0x%s" (substr $hex 0 2)) -}}
+        {{- $g := int (printf "0x%s" (substr $hex 2 2)) -}}
+        {{- $b := int (printf "0x%s" (substr $hex 4 2)) -}}
+        {{- $rf := div (float $r) 255.0 -}}
+        {{- $gf := div (float $g) 255.0 -}}
+        {{- $bf := div (float $b) 255.0 -}}
+        {{- $max := math.Max $rf (math.Max $gf $bf) -}}
+        {{- $min := math.Min $rf (math.Min $gf $bf) -}}
+        {{- $chroma := sub $max $min -}}
+        {{- $sat := 0.0 -}}
+        {{- if gt $max 0.0 -}}{{- $sat = div $chroma $max -}}{{- end -}}
+        {{- $lum := add (add (mul 0.299 $rf) (mul 0.587 $gf)) (mul 0.114 $bf) -}}
+        {{/* Prefer rich mid-tone hues; penalize near-black, near-white, and desaturated grays */}}
+        {{- $lumPenalty := math.Abs (sub $lum 0.48) -}}
+        {{- $score := sub (mul $sat 2.0) $lumPenalty -}}
+        {{- if and (gt $sat 0.22) (gt $lum 0.14) (lt $lum 0.88) (gt $score $bestScore) -}}
+          {{- $bestScore = $score -}}
+          {{- $pickedHex = . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- with $pickedHex -}}
+  {{- $hex := strings.TrimPrefix "#" . -}}
+  {{- if eq (len $hex) 6 -}}
+    {{- $r := int (printf "0x%s" (substr $hex 0 2)) -}}
+    {{- $g := int (printf "0x%s" (substr $hex 2 2)) -}}
+    {{- $b := int (printf "0x%s" (substr $hex 4 2)) -}}
+
+    {{/* Compute darker variant for light-mode contrast and brighter variant for dark-mode pop */}}
+    {{- $lum := div (add (add (mul 0.299 (float $r)) (mul 0.587 (float $g))) (mul 0.114 (float $b))) 255.0 -}}
+
+    {{- $lightScale := 1.0 -}}
+    {{- if gt $lum 0.45 -}}{{- $lightScale = div 0.42 $lum -}}{{- end -}}
+    {{- $lr := int (math.Min 255 (math.Round (mul (float $r) $lightScale))) -}}
+    {{- $lg := int (math.Min 255 (math.Round (mul (float $g) $lightScale))) -}}
+    {{- $lb := int (math.Min 255 (math.Round (mul (float $b) $lightScale))) -}}
+
+    {{- $lhr := int (math.Max 0 (math.Round (mul (float $lr) 0.82))) -}}
+    {{- $lhg := int (math.Max 0 (math.Round (mul (float $lg) 0.82))) -}}
+    {{- $lhb := int (math.Max 0 (math.Round (mul (float $lb) 0.82))) -}}
+
+    {{- $darkMix := 0.0 -}}
+    {{- if lt $lum 0.48 -}}{{- $darkMix = mul (sub 0.55 $lum) 0.9 -}}{{- end -}}
+    {{- $dr := int (math.Min 255 (math.Round (add (float $r) (mul (sub 255.0 (float $r)) $darkMix)))) -}}
+    {{- $dg := int (math.Min 255 (math.Round (add (float $g) (mul (sub 255.0 (float $g)) $darkMix)))) -}}
+    {{- $db := int (math.Min 255 (math.Round (add (float $b) (mul (sub 255.0 (float $b)) $darkMix)))) -}}
+
+    {{- $dhr := int (math.Min 255 (math.Round (add (float $dr) (mul (sub 255.0 (float $dr)) 0.18)))) -}}
+    {{- $dhg := int (math.Min 255 (math.Round (add (float $dg) (mul (sub 255.0 (float $dg)) 0.18)))) -}}
+    {{- $dhb := int (math.Min 255 (math.Round (add (float $db) (mul (sub 255.0 (float $db)) 0.18)))) -}}
+
+    {{- $darkLum := div (add (add (mul 0.299 (float $dr)) (mul 0.587 (float $dg))) (mul 0.114 (float $db))) 255.0 -}}
+    {{- $darkFg := cond (gt $darkLum 0.58) "#18181b" "#ffffff" -}}
+
+    {{- $lightLum := div (add (add (mul 0.299 (float $lr)) (mul 0.587 (float $lg))) (mul 0.114 (float $lb))) 255.0 -}}
+    {{- $lightFg := cond (gt $lightLum 0.58) "#18181b" "#ffffff" -}}
+
+    <style>
+      :root {
+        --accent-rgb: {{ $lr }}, {{ $lg }}, {{ $lb }};
+        --accent-hover-rgb: {{ $lhr }}, {{ $lhg }}, {{ $lhb }};
+        --accent-fg: {{ $lightFg }};
+        --accent-glow-rgb: {{ $r }}, {{ $g }}, {{ $b }};
+      }
+      html.dark {
+        --accent-rgb: {{ $dr }}, {{ $dg }}, {{ $db }};
+        --accent-hover-rgb: {{ $dhr }}, {{ $dhg }}, {{ $dhb }};
+        --accent-fg: {{ $darkFg }};
+        --accent-glow-rgb: {{ $dr }}, {{ $dg }}, {{ $db }};
+      }
+    </style>
+  {{- end -}}
+{{- end -}}

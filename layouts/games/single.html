@@ -1,0 +1,152 @@
+{{ define "main" }}
+  {{- $images := .Resources.ByType "image" -}}
+  {{- $cover := $images.GetMatch "*cover*" -}}
+  {{- $capsule := $images.GetMatch "*capsule*" -}}
+  {{- $disableImageOptimization := site.Store.Get "disableImageOptimization" -}}
+
+  {{- $coverURL := "" -}}
+  {{- with $cover -}}
+    {{- $coverURL = .RelPermalink -}}
+    {{- if not (or $disableImageOptimization (eq .MediaType.SubType "svg")) -}}
+      {{- $coverURL = (.Resize "1200x").RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $capsuleURL := "" -}}
+  {{- with $capsule -}}
+    {{- $capsuleURL = .RelPermalink -}}
+    {{- if not (or $disableImageOptimization (eq .MediaType.SubType "svg")) -}}
+      {{- $capsuleURL = (.Resize "600x").RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{ partial "capsule-accent.html" (dict "page" . "image" ($capsule | default $cover)) }}
+
+  <article class="case-study">
+    <nav class="case-study__breadcrumb" aria-label="Breadcrumb">
+      <a href="{{ "games/" | relLangURL }}">&larr; All Games</a>
+    </nav>
+
+    {{- with $coverURL -}}
+      <div class="case-study__hero">
+        <img
+          src="{{ . }}"
+          alt="{{ $.Title | plainify }}"
+          loading="eager"
+          decoding="async"
+          class="case-study__hero-img nozoom">
+      </div>
+    {{- end -}}
+
+    <div class="case-study__layout">
+      <div class="case-study__main">
+        <header class="case-study__header">
+          <h1 class="case-study__title">{{ .Title | emojify }}</h1>
+          {{- with .Params.tags -}}
+            <div class="case-study__tags">
+              {{- range . -}}
+                {{- if ne (lower .) "games" -}}
+                  <span class="portfolio-tag">{{ . }}</span>
+                {{- end -}}
+              {{- end -}}
+            </div>
+          {{- end -}}
+          {{- with .Params.summary -}}
+            <p class="case-study__lead">{{ . | plainify }}</p>
+          {{- end -}}
+        </header>
+
+        <div class="case-study__content prose dark:prose-invert">
+          {{ .Content }}
+        </div>
+      </div>
+
+      <aside class="case-study__sidebar">
+        <div class="case-study__meta-card">
+          {{- with $capsuleURL -}}
+            <div class="case-study__capsule">
+              <img
+                src="{{ . }}"
+                alt="{{ $.Title | plainify }} key art"
+                loading="eager"
+                decoding="async"
+                class="case-study__capsule-img nozoom">
+            </div>
+          {{- end -}}
+
+          <dl class="case-study__meta-list">
+            {{- with .Params.role -}}
+              <div class="case-study__meta-row">
+                <dt>Role</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+            {{- with .Params.studio -}}
+              <div class="case-study__meta-row">
+                <dt>Studio</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+            {{- with .Params.timeline -}}
+              <div class="case-study__meta-row">
+                <dt>Timeline</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+            {{- with .Params.engine -}}
+              <div class="case-study__meta-row">
+                <dt>Engine</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+            {{- with .Params.teamSize -}}
+              <div class="case-study__meta-row">
+                <dt>Team Size</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+            {{- with .Params.status -}}
+              <div class="case-study__meta-row">
+                <dt>Status</dt>
+                <dd>{{ . }}</dd>
+              </div>
+            {{- end -}}
+          </dl>
+
+          {{- with .Params.storeUrl -}}
+            <a
+              href="{{ . }}"
+              target="_blank"
+              rel="external noopener noreferrer"
+              class="portfolio-btn portfolio-btn--primary case-study__cta">
+              {{ $.Params.storeLabel | default "Play on Steam" }} &#8599;
+            </a>
+          {{- end -}}
+        </div>
+      </aside>
+    </div>
+
+    {{- $prev := .PrevInSection -}}
+    {{- $next := .NextInSection -}}
+    {{- if or $prev $next -}}
+      <nav class="case-study__pagination" aria-label="More games">
+        <div>
+          {{- with $next -}}
+            <a href="{{ .RelPermalink }}" class="case-study__page-link">
+              <span class="case-study__page-label">&larr; Newer</span>
+              <span class="case-study__page-title">{{ .Title | emojify }}</span>
+            </a>
+          {{- end -}}
+        </div>
+        <div class="case-study__page-right">
+          {{- with $prev -}}
+            <a href="{{ .RelPermalink }}" class="case-study__page-link">
+              <span class="case-study__page-label">Older &rarr;</span>
+              <span class="case-study__page-title">{{ .Title | emojify }}</span>
+            </a>
+          {{- end -}}
+        </div>
+      </nav>
+    {{- end -}}
+  </article>
+{{ end }}

@@ -1,0 +1,68 @@
+<canvas id="bg-anim-canvas" aria-hidden="true"></canvas>
+<script>
+  (() => {
+    const root = document.documentElement;
+    const canvas = document.getElementById("bg-anim-canvas");
+    const ctx = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let w = 0, h = 0, dpr = 1;
+    let startTime = performance.now();
+
+    const readColors = () => {
+      const cs = getComputedStyle(root);
+      const rgb = cs.getPropertyValue("--bg-line-rgb").trim() || "212, 212, 216";
+      const alpha = parseFloat(cs.getPropertyValue("--bg-line-alpha")) || 0.09;
+      return { rgb, alpha };
+    };
+
+    let colors = readColors();
+
+    const resize = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion) draw(0);
+    };
+
+    const draw = (tSec) => {
+      ctx.clearRect(0, 0, w, h);
+      const { rgb, alpha } = colors;
+      const spacing = 32;
+      const speed = 12; // px/s, subpixel smooth
+      const ox = (tSec * speed) % spacing;
+      const oy = (tSec * speed) % spacing;
+      ctx.fillStyle = `rgba(${rgb}, ${Math.min(alpha * 2.2, 0.35)})`;
+      ctx.beginPath();
+      for (let x = ox - spacing; x < w + spacing; x += spacing) {
+        for (let y = oy - spacing; y < h + spacing; y += spacing) {
+          ctx.moveTo(x + 1.35, y);
+          ctx.arc(x, y, 1.35, 0, Math.PI * 2);
+        }
+      }
+      ctx.fill();
+    };
+
+    const tick = (now) => {
+      draw((now - startTime) / 1000);
+      requestAnimationFrame(tick);
+    };
+
+    // React immediately when Blowfish toggles dark/light mode
+    new MutationObserver(() => {
+      colors = readColors();
+      if (reducedMotion) draw(0);
+    }).observe(root, { attributes: true, attributeFilter: ["class"] });
+
+    window.addEventListener("resize", resize, { passive: true });
+    resize();
+    if (reducedMotion) {
+      draw(0);
+    } else {
+      requestAnimationFrame(tick);
+    }
+  })();
+</script>

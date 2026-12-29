@@ -1,0 +1,24 @@
+{{ define "main" }}
+  <header class="section-header">
+    <h1 class="mt-5 text-4xl font-extrabold text-neutral-900 dark:text-neutral">{{ .Title }}</h1>
+    {{- if .Content -}}
+      <div class="section-header__intro prose dark:prose-invert">
+        {{ .Content }}
+      </div>
+    {{- end -}}
+  </header>
+
+  {{- if gt (len .Pages) 0 -}}
+    <section class="home-projects-grid section-projects-grid">
+      {{- range .Pages.ByDate.Reverse -}}
+        {{ partial "portfolio-card.html" (dict "page" . "aspect" "project") }}
+      {{- end -}}
+    </section>
+  {{- else -}}
+    <section class="mt-10 prose dark:prose-invert">
+      <p class="py-8 border-t">
+        <em>{{ i18n "list.no_articles" | emojify }}</em>
+      </p>
+    </section>
+  {{- end -}}
+{{ end }}

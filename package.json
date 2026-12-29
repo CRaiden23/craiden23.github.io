@@ -1,0 +1,10 @@
+{
+  "name": "steven-hurley-portfolio",
+  "version": "1.0.0",
+  "description": "Steven Hurley game development portfolio built with Hugo and Blowfish",
+  "private": true,
+  "scripts": {
+    "dev": "hugo server --minify -D -E -F",
+    "build": "hugo --gc --minify"
+  }
+}

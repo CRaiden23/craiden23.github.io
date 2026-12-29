@@ -1,0 +1,84 @@
+{{- $disableImageOptimization := .Site.Params.disableImageOptimization | default false -}}
+
+<section class="home-hero">
+  {{- with .Site.Params.Author.image -}}
+    {{- $authorImage := resources.Get . -}}
+    {{- if $authorImage -}}
+      {{- $final := $authorImage -}}
+      {{- if not $disableImageOptimization -}}
+        {{- $final = $authorImage.Fill (print "288x288 q" ($.Site.Params.Author.imagequality | default "96")) -}}
+      {{- end -}}
+      <img
+        class="home-hero__avatar nozoom"
+        width="120"
+        height="120"
+        alt="{{ $.Site.Params.Author.name | default `Author` }}"
+        src="{{ $final.RelPermalink }}">
+    {{- end -}}
+  {{- end -}}
+
+  <div class="home-hero__content">
+    <h1 class="home-hero__name">
+      {{ .Site.Params.Author.name | default .Site.Title }}
+    </h1>
+    {{- with .Site.Params.Author.headline -}}
+      <p class="home-hero__headline">{{ . | markdownify }}</p>
+    {{- end -}}
+    {{- if .Content -}}
+      <div class="home-hero__bio prose dark:prose-invert">
+        {{ .Content }}
+      </div>
+    {{- end -}}
+    <div class="home-hero__actions">
+      <a class="portfolio-btn portfolio-btn--primary" href="{{ "games/" | relLangURL }}">View Games</a>
+      <a class="portfolio-btn portfolio-btn--secondary" href="{{ "about/" | relLangURL }}">About &amp; Contact</a>
+      <div class="home-hero__links">
+        {{ partialCached "author-links.html" . }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{{- with .Site.GetPage "/games" -}}
+  {{- $games := .RegularPages.ByDate.Reverse -}}
+  {{- if gt (len $games) 0 -}}
+  <section class="home-section">
+    <div class="home-section__header">
+      <div>
+        <h2 class="home-section__title">{{ .Title }}</h2>
+        {{- with .Content -}}
+          <div class="home-section__subtitle">{{ . }}</div>
+        {{- end -}}
+      </div>
+      <a class="home-section__more" href="{{ .RelPermalink }}">All {{ lower .Title }} &rarr;</a>
+    </div>
+    <div class="home-games-grid">
+      {{- range $games -}}
+        {{ partial "portfolio-card.html" (dict "page" . "aspect" "game") }}
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+{{- end -}}
+
+{{- with .Site.GetPage "/projects" -}}
+  {{- $projects := .RegularPages.ByDate.Reverse -}}
+  {{- if gt (len $projects) 0 -}}
+  <section class="home-section">
+    <div class="home-section__header">
+      <div>
+        <h2 class="home-section__title">{{ .Title }}</h2>
+        {{- with .Content -}}
+          <div class="home-section__subtitle">{{ . }}</div>
+        {{- end -}}
+      </div>
+      <a class="home-section__more" href="{{ .RelPermalink }}">All {{ lower .Title }} &rarr;</a>
+    </div>
+    <div class="home-projects-grid">
+      {{- range $projects -}}
+        {{ partial "portfolio-card.html" (dict "page" . "aspect" "project") }}
+      {{- end -}}
+    </div>
+  </section>
+  {{- end -}}
+{{- end -}}

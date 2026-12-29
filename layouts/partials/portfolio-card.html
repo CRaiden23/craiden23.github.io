@@ -1,0 +1,70 @@
+{{- $page := .page -}}
+{{- $aspect := .aspect | default "project" -}}
+{{- $disableImageOptimization := site.Store.Get "disableImageOptimization" -}}
+
+{{- $featured := "" -}}
+{{- $featuredURL := "" -}}
+{{- with $page -}}
+  {{- $images := .Resources.ByType "image" -}}
+  {{- range slice "*feature*" "*cover*" "*thumbnail*" -}}
+    {{- if not $featured -}}{{ $featured = $images.GetMatch . }}{{- end -}}
+  {{- end -}}
+  {{- with $featured -}}
+    {{- $featuredURL = .RelPermalink -}}
+    {{- if not (or $disableImageOptimization (eq .MediaType.SubType "svg")) -}}
+      {{- $width := cond (eq $aspect "game") "920x" "640x" -}}
+      {{- $featuredURL = (.Resize $width).RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $href := $page.RelPermalink -}}
+{{- $isExternal := false -}}
+{{- with $page.Params.externalUrl -}}
+  {{- $href = . -}}
+  {{- $isExternal = true -}}
+{{- end -}}
+
+<article class="portfolio-card portfolio-card--{{ $aspect }}">
+  <a
+    href="{{ $href }}"
+    {{ if $isExternal }}target="_blank" rel="external noopener noreferrer"{{ end }}
+    class="portfolio-card__link"
+    aria-label="{{ $page.Title | plainify }}">
+    {{- with $featuredURL -}}
+      <div class="portfolio-card__media">
+        <img
+          src="{{ . }}"
+          alt="{{ $page.Title | plainify }}"
+          loading="lazy"
+          decoding="async"
+          class="portfolio-card__img">
+      </div>
+    {{- end -}}
+    <div class="portfolio-card__body">
+      <div class="portfolio-card__top">
+        <h3 class="portfolio-card__title">
+          {{- $page.Title | emojify -}}
+          {{- if $isExternal -}}
+            <span class="portfolio-card__ext" aria-hidden="true">&#8599;</span>
+          {{- end -}}
+        </h3>
+        {{- if not $page.Date.IsZero -}}
+          <span class="portfolio-card__year">{{ $page.Date.Format "2006" }}</span>
+        {{- end -}}
+      </div>
+      {{- with $page.Summary -}}
+        <p class="portfolio-card__summary">{{ . | plainify }}</p>
+      {{- end -}}
+      {{- with $page.Params.tags -}}
+        <div class="portfolio-card__tags">
+          {{- range . -}}
+            {{- if not (and (eq $aspect "game") (eq (lower .) "games")) -}}
+              <span class="portfolio-tag">{{ . }}</span>
+            {{- end -}}
+          {{- end -}}
+        </div>
+      {{- end -}}
+    </div>
+  </a>
+</article>

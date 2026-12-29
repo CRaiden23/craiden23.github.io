@@ -1,0 +1,28 @@
+languageCode = "en"
+languageName = "English"
+weight = 1
+title = "Steven Hurley"
+
+[params]
+displayName = "EN"
+isoCode = "en"
+rtl = false
+description = "Game development portfolio of Steven Hurley."
+dateFormat = "2 January 2006"
+
+  [params.author]
+  name = "Steven Hurley"
+  image = "img/avatar.png"
+  headline = "Game Programmer | Tools Engineer"
+
+    [[params.author.links]]
+    itch-io = "https://hurlcatgames.itch.io/"
+
+    [[params.author.links]]
+    github = "https://github.com/CRaiden23"
+
+    [[params.author.links]]
+    linkedin = "https://www.linkedin.com/in/steven-v-hurley"
+    
+    [[params.author.links]]
+    Credits = "https://www.mobygames.com/person/1847016/steven-hurley/"
